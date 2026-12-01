@@ -180,9 +180,15 @@
   }
 
   /* ---------- Hero ---------- */
+
+  /* Fills the first screen under the header, its content in the middle both ways */
   .ai-hero {
     position: relative;
-    padding-block: clamp(48px, 8vw, 104px) clamp(56px, 7vw, 96px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100svh - var(--header-h));
+    padding-block: clamp(36px, 7vh, 88px);
     text-align: center;
     background:
       radial-gradient(34% 46% at 14% 16%, rgba(var(--agent-log-rgb), 0.12), rgba(var(--agent-log-rgb), 0) 72%),
@@ -199,29 +205,27 @@
     }
   }
 
-  /* The team, side by side; every other one stands a little higher */
+  /* The team on one line, each in a column of the same width */
   .ai-crew {
-    --size: clamp(58px, 9vw, 112px);
+    --size: clamp(48px, 15.2vw, 116px);
 
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, calc(var(--size) * 1.3));
     justify-content: center;
-    align-items: flex-end;
-    gap: clamp(14px, 3.4vw, 40px);
-    margin-bottom: clamp(30px, 4vw, 46px);
+    align-items: end;
+    gap: clamp(6px, 2.2vw, 30px);
+    margin-bottom: clamp(30px, 4.4vw, 52px);
 
     & li {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: calc(var(--size) * 0.22);
+      gap: calc(var(--size) * 0.24);
       font-size: clamp(13px, 1.3vw, 15px);
       font-weight: 650;
       color: var(--ink-2);
       white-space: nowrap;
-    }
-
-    & li:nth-child(even) {
-      translate: 0 calc(var(--size) * -0.16);
     }
 
     & .mascot {
@@ -229,10 +233,39 @@
     }
   }
 
-  .ai-crew--small {
-    --size: clamp(44px, 6vw, 60px);
+  /* "Typing…" over the head of the one at work (src/scripts/ai-mascots.ts marks it is-busy) */
+  .ai-bubble {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(100% - var(--size) * 0.02);
+    left: calc(50% + var(--size) * 0.2);
+    display: flex;
+    gap: 3px;
+    padding: 6px 8px;
+    border-radius: 11px 11px 11px 3px;
+    background: var(--white);
+    box-shadow:
+      0 0 0 1px rgba(var(--shade-rgb), 0.08),
+      0 8px 18px -10px rgba(var(--shade-rgb), 0.5);
+    opacity: 0;
+    transform: scale(0.2);
+    transform-origin: 0 100%;
+    transition:
+      opacity 0.2s,
+      transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-    margin-bottom: 4px;
+    & i {
+      width: clamp(5px, calc(var(--size) * 0.058), 7px);
+      height: clamp(5px, calc(var(--size) * 0.058), 7px);
+      border-radius: 50%;
+      background: var(--agent);
+      opacity: 0.25;
+    }
+  }
+
+  .is-busy > .ai-bubble {
+    opacity: 1;
+    transform: none;
   }
 
   .ai-kicker {
@@ -254,6 +287,15 @@
     line-height: 1.7;
     color: var(--ink-2);
     text-wrap: balance;
+
+    /* A line for the first sentence; the other two wrap whole */
+    & span {
+      display: inline-block;
+    }
+
+    & span:first-child {
+      display: block;
+    }
   }
 
   .ai-actions {
@@ -319,6 +361,7 @@
 
   /* ---------- Screen examples (role="img"; text sizes follow the app) ---------- */
   .ai-mock {
+    position: relative;
     display: grid;
     gap: 10px;
     width: 100%;
@@ -334,6 +377,7 @@
     border-radius: 18px 18px 6px;
     background: var(--ink);
     color: var(--white);
+    transform-origin: 100% 100%;
   }
 
   .ai-doc,
@@ -412,7 +456,9 @@
   }
 
   .ai-blank {
+    display: inline-block;
     padding: 1px 7px;
+    line-height: 1.45;
     white-space: nowrap;
     border-radius: 7px;
     background: var(--blank);
@@ -487,6 +533,11 @@
     font-size: 12.5px;
     font-weight: 650;
     color: var(--ink-2);
+    transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+
+    &.is-pressed {
+      transform: scale(0.92);
+    }
   }
 
   .ai-fake--dark {
@@ -501,7 +552,7 @@
   }
 
   .ai-tag,
-  .ai-pills span {
+  .ai-pills > span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -617,6 +668,7 @@
   }
 
   .ai-state {
+    justify-items: end;
     margin-left: auto;
     font-size: 12.5px;
     font-weight: 600;
@@ -733,11 +785,11 @@
       white-space: nowrap;
     }
 
-    & li.is-on {
+    & li.is-current {
       background: var(--line);
     }
 
-    & li.is-on span {
+    & li.is-current span {
       color: var(--ink-2);
     }
 
@@ -759,6 +811,15 @@
       color: var(--ink-2);
       font-weight: 600;
     }
+
+    & .ai-roll > span {
+      margin-top: 0;
+    }
+  }
+
+  .ai-side-tasks {
+    display: grid;
+    gap: 6px;
   }
 
   .ai-side-task {
@@ -786,13 +847,36 @@
 
   .ai-window-chat {
     display: grid;
+    gap: 12px;
+    padding: 18px clamp(16px, 3vw, 44px) 20px;
+  }
+
+  /* Newest messages at the bottom; with motion the clip starts at the top and scrolls (ai-demos.ts) */
+  .ai-thread {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 452px;
+    overflow: hidden;
+    mask-image: linear-gradient(180deg, rgba(var(--ink-rgb), 0), var(--ink) 34px);
+  }
+
+  .ai-thread-in {
+    display: grid;
     align-content: start;
     gap: 14px;
-    padding: 18px clamp(16px, 3vw, 44px) 20px;
+    padding-top: 26px;
 
     & .ai-doc {
       max-width: 560px;
     }
+  }
+
+  /* One answer: the "thinking" line sits where the answer will appear */
+  .ai-turn {
+    position: relative;
+    display: grid;
+    gap: 12px;
   }
 
   .ai-pill {
@@ -824,20 +908,92 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 6px;
     padding: 10px 10px 10px 18px;
     border-radius: 20px;
     box-shadow:
       0 0 0 1px var(--line-2),
       0 10px 26px -18px rgba(var(--shade-rgb), 0.4);
     color: var(--ink-3);
+  }
 
-    & span {
+  .ai-composer-field {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+
+    & > * {
+      grid-area: 1 / 1;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+  }
+
+  .ai-typed {
+    color: var(--ink);
+    opacity: 0;
+  }
+
+  .ai-composer.is-ready .ai-composer-hint {
+    opacity: 0;
+  }
+
+  .ai-typed.is-typing {
+    opacity: 1;
+  }
+
+  .ai-send {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--line-2);
+    color: var(--white);
+    transition:
+      background-color 0.25s,
+      transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+
+    & .icon {
+      width: 15px;
+      height: 15px;
+      transform: rotate(-90deg);
+    }
+  }
+
+  .ai-composer.is-ready .ai-send {
+    background: var(--agent);
+  }
+
+  .ai-composer.is-pressed .ai-send {
+    transform: scale(0.84);
+  }
+
+  .ai-fixed {
+    display: flex;
+    justify-self: start;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow:
+      0 0 0 1px rgba(var(--shade-rgb), 0.08),
+      0 10px 24px -18px rgba(var(--shade-rgb), 0.35);
+    font-size: 13px;
+
+    & .icon {
       flex: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--line-2);
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      color: var(--agent);
+    }
+
+    & b {
+      margin-right: 8px;
+      font-weight: 700;
     }
   }
 
@@ -1138,7 +1294,8 @@
     flex-direction: column;
     align-items: center;
     gap: 22px;
-    padding: clamp(44px, 6vw, 76px) 24px;
+    overflow: hidden;
+    padding: clamp(44px, 6vw, 76px) 24px 0;
     border-radius: 36px;
     text-align: center;
     background:
@@ -1166,6 +1323,513 @@
 
     & span + span {
       margin-left: 0.3em;
+    }
+  }
+
+  /* The team stands behind the bottom edge of the card, rises when it comes into view and now and then ducks */
+  .ai-parade {
+    --size: clamp(64px, 12vw, 120px);
+
+    display: flex;
+    justify-content: center;
+    gap: clamp(12px, 3.6vw, 44px);
+    margin: 0 0 calc(var(--size) * -0.18);
+    padding-top: calc(var(--size) * 0.36);
+
+    & li {
+      transform: translateY(var(--y)) rotate(var(--r));
+      transition: transform 1.1s cubic-bezier(0.3, 1.45, 0.5, 1) var(--d);
+    }
+
+    & .mascot {
+      --size: inherit;
+    }
+
+    & .a-shadow {
+      display: none;
+    }
+  }
+
+  .js .ai-end-card:not(.is-in) .ai-parade li {
+    transform: translateY(calc(var(--size) * 0.95)) rotate(var(--r));
+  }
+
+  /* ---------- Motion: the screen examples play like short clips (src/scripts/ai-demos.ts) ---------- */
+
+  /* One of several states shows at a time; the rest keep their room so nothing moves */
+  .ai-roll {
+    display: inline-grid;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+
+    & > :not(.is-on) {
+      opacity: 0;
+    }
+  }
+
+  .ai-num {
+    display: inline-block;
+    min-width: calc(var(--digits, 1) * 1ch);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The agent at work: shown only while a clip plays */
+  .ai-think {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-3);
+    opacity: 0;
+    transition: opacity 0.3s var(--ease);
+
+    &.is-on {
+      opacity: 1;
+    }
+
+    & > * {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 2px;
+      white-space: nowrap;
+    }
+  }
+
+  .ai-dots {
+    display: inline-flex;
+    gap: 4px;
+
+    & i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--agent);
+      opacity: 0.25;
+    }
+  }
+
+  .ai-spin {
+    position: relative;
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(var(--agent-rgb), 0.24);
+    border-top-color: var(--agent);
+    border-radius: 50%;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 3.5px;
+      border-radius: 50%;
+      background: var(--agent);
+    }
+  }
+
+  .ai-pen {
+    width: 18px;
+    height: 18px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--agent);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    & .ai-pen-tip {
+      fill: rgba(var(--agent-rgb), 0.18);
+    }
+  }
+
+  [data-type] {
+    position: relative;
+  }
+
+  .ai-caret {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.5px;
+    height: 1.25em;
+    background: var(--ink);
+    opacity: 0;
+  }
+
+  /* The visitor's pointer, with a name tag */
+  .ai-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(var(--x, 0));
+    transition:
+      transform 0.95s cubic-bezier(0.55, 0, 0.25, 1),
+      opacity 0.25s;
+
+    &.is-on {
+      opacity: 1;
+    }
+
+    /* Across and down on different curves: the pointer moves in an arc */
+    & > span {
+      display: block;
+      transform: translateY(var(--y, 0));
+      transition: transform 0.95s cubic-bezier(0.25, 0.65, 0.3, 1);
+    }
+
+    & svg {
+      display: block;
+      width: 19px;
+      height: 19px;
+      margin: -3px 0 0 -4px;
+      fill: var(--ink);
+      stroke: var(--white);
+      stroke-width: 1.4;
+      stroke-linejoin: round;
+      transform-origin: 4px 3px;
+      transition: transform 0.15s;
+    }
+
+    & b {
+      position: absolute;
+      top: 15px;
+      left: 13px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    &.is-down svg {
+      transform: scale(0.8);
+    }
+  }
+
+  .ai-handoff-next {
+    display: grid;
+    justify-items: start;
+  }
+
+  .ai-handoff-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--ink-2);
+
+    & .icon {
+      width: 16px;
+      height: 16px;
+      color: var(--agent);
+    }
+  }
+
+  /* A light band runs down the checks */
+  .ai-checks {
+    position: relative;
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 36%;
+      background: linear-gradient(
+        180deg,
+        rgba(var(--agent-rgb), 0),
+        rgba(var(--agent-rgb), 0.16) 60%,
+        rgba(var(--agent-rgb), 0)
+      );
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-100%);
+    }
+  }
+
+  .ai-reply,
+  .ai-say {
+    transform-origin: 0 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The hero comes in: the team pops up (ai-mascots.ts), the words rise after */
+    .js [data-mascot-pop]:not(.is-awake) .mascot {
+      opacity: 0;
+    }
+
+    .js .ai-hero .container > :not(.ai-crew) {
+      animation: ai-enter 0.8s var(--ease) both;
+    }
+
+    .js .ai-hero .ai-kicker {
+      animation-delay: 0.08s;
+    }
+
+    .js .ai-hero h1 {
+      animation-delay: 0.14s;
+    }
+
+    .js .ai-hero .ai-lead {
+      animation-delay: 0.22s;
+    }
+
+    .js .ai-hero .ai-actions {
+      animation-delay: 0.3s;
+    }
+
+    .js .ai-hero .ai-hint {
+      animation-delay: 0.38s;
+    }
+
+    .js .ai-crew-name {
+      animation: ai-enter 0.6s var(--ease) both;
+      animation-delay: calc(0.3s + var(--i) * 0.11s);
+    }
+
+    .ai-bubble i,
+    .ai-dots i {
+      animation: ai-typing 1.3s ease-in-out infinite;
+    }
+
+    .ai-bubble i:nth-child(2),
+    .ai-dots i:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+
+    .ai-bubble i:nth-child(3),
+    .ai-dots i:nth-child(3) {
+      animation-delay: 0.32s;
+    }
+
+    .ai-spin {
+      animation: ai-spin 1.1s linear infinite;
+    }
+
+    .ai-pen .ai-pen-ink {
+      stroke-dasharray: 14;
+      animation: ai-ink 1.3s ease-in-out infinite;
+    }
+
+    .ai-pen .ai-pen-tip {
+      animation: ai-nib 1.3s ease-in-out infinite;
+    }
+
+    /* Steps: hidden until the clip reaches them */
+    .js [data-step] {
+      transition:
+        opacity 0.36s cubic-bezier(0.2, 0, 0, 1),
+        transform 0.36s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .js [data-step]:not(.is-on) {
+      opacity: 0;
+    }
+
+    .js [data-step='land']:not(.is-on) {
+      transform: translateY(8px) scale(0.94);
+    }
+
+    .js [data-step='pop'] {
+      transition-duration: 0.42s;
+      transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+
+    .js [data-step='pop']:not(.is-on) {
+      transform: translateY(8px) scale(0.97);
+    }
+
+    .js [data-step='row'] {
+      transition-duration: 0.45s;
+    }
+
+    .js [data-step='row']:not(.is-on) {
+      transform: translateX(-10px);
+    }
+
+    .js [data-step='check'] {
+      transition:
+        opacity 0.28s,
+        transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    .js [data-step='check']:not(.is-on) {
+      transform: scale(0.4);
+    }
+
+    /* A new state rolls up from below */
+    .js .ai-roll > * {
+      transition:
+        opacity 0.3s var(--ease),
+        translate 0.3s var(--ease);
+    }
+
+    .js .ai-roll > :not(.is-on) {
+      translate: 0 45%;
+      transition:
+        opacity 0.15s,
+        translate 0s 0.15s;
+    }
+
+    .js [data-type] .ai-ch {
+      transition: opacity 0.12s;
+    }
+
+    .js [data-type] .ai-ch:not(.is-on) {
+      opacity: 0;
+    }
+
+    .js .is-typing > .ai-caret {
+      opacity: 1;
+      animation: ai-caret 1s steps(1) infinite;
+    }
+
+    .js .ai-thread {
+      justify-content: flex-start;
+    }
+
+    .js .ai-thread-in {
+      transition: transform 0.6s var(--ease);
+    }
+
+    .ai-checks.is-scanning::after {
+      animation: ai-scan 2.1s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+    }
+
+    .is-shake {
+      animation: ai-shake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .ai-alert.is-on i,
+    .ai-flag.is-on i {
+      animation: ai-ping 1.5s ease-out 0.3s 2;
+    }
+
+    /* Between runs a clip fades out, resets while hidden and fades back in */
+    .js [data-demo] {
+      transition: opacity 0.4s var(--ease);
+    }
+
+    .js [data-demo].is-resetting {
+      opacity: 0;
+    }
+
+    .js [data-demo].is-resetting *,
+    .js [data-demo].is-resetting *::after {
+      transition: none;
+    }
+  }
+
+  @keyframes ai-enter {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+
+  @keyframes ai-typing {
+    0%,
+    55%,
+    100% {
+      opacity: 0.25;
+      transform: none;
+    }
+
+    25% {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+  }
+
+  @keyframes ai-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes ai-ink {
+    0% {
+      stroke-dashoffset: 14;
+    }
+
+    60%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes ai-nib {
+    0%,
+    100% {
+      transform: translate(-4px, 1px);
+    }
+
+    60% {
+      transform: translate(3px, 0);
+    }
+  }
+
+  @keyframes ai-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ai-scan {
+    0% {
+      opacity: 1;
+      transform: translateY(-100%);
+    }
+
+    85% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(290%);
+    }
+  }
+
+  @keyframes ai-shake {
+    10%,
+    90% {
+      translate: -1px 0;
+    }
+
+    20%,
+    80% {
+      translate: 2px 0;
+    }
+
+    30%,
+    50%,
+    70% {
+      translate: -3px 0;
+    }
+
+    40%,
+    60% {
+      translate: 3px 0;
+    }
+  }
+
+  @keyframes ai-ping {
+    from {
+      box-shadow: 0 0 0 0 rgba(var(--status-warn-rgb), 0.6);
+    }
+
+    to {
+      box-shadow: 0 0 0 9px rgba(var(--status-warn-rgb), 0);
     }
   }
 
@@ -1244,6 +1908,27 @@
     .ai-rule {
       grid-template-columns: 1fr;
       gap: 14px;
+    }
+
+    /* Small phones: tighter, so the hero still fits the first screen with the browser bars shown */
+    .ai-hero {
+      padding-block: clamp(20px, 4vh, 40px);
+    }
+
+    .ai-crew {
+      margin-bottom: 24px;
+    }
+
+    .ai-lead {
+      margin-top: 16px;
+    }
+
+    .ai-actions {
+      margin-top: 26px;
+    }
+
+    .ai-hint {
+      margin-top: 12px;
     }
   }
 }

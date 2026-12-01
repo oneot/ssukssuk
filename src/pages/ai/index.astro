@@ -69,6 +69,36 @@ const places = [
   },
 ] as const;
 
+/** A text split into characters, for words that type themselves in (src/scripts/ai-demos.ts). Spaces stay text. */
+const chars = (text: string) => [...text];
+
+/** The agent's "writing" icon on its thinking line: a pencil drawing a line. */
+const pen =
+  '<svg class="ai-pen" viewBox="0 0 20 20" aria-hidden="true" focusable="false">' +
+  '<path class="ai-pen-ink" d="M2.5 17.6c2.1-1.5 3.5.8 5.5-.4s3-1 4.5-.3"/>' +
+  '<path class="ai-pen-tip" d="M12 3.4l3.1 3.1-6.8 6.8-3.8.7.7-3.8z"/></svg>';
+
+const cursor =
+  '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">' +
+  '<path d="M4 2.6l11.7 6.9-5 1.3 2.9 5.1-2.4 1.4-2.9-5.1-3.7 3.5z"/></svg>';
+
+/** States an agent goes through, in order, on the "동시에, 각자의 일을" example. */
+const states = ['대기 중', '생각하는 중', '답하는 중', '새 답변', '확인할 일 1'];
+const busy = [
+  { agent: 'log', state: 2 },
+  { agent: 'plan', state: 1 },
+  { agent: 'talk', state: 3 },
+  { agent: 'audit', state: 4 },
+] as const;
+
+/** How each mascot stands behind the edge of the closing card: tilt, height and when it rises. */
+const parade = [
+  '--r: -7deg; --y: 4%; --d: 0.25s',
+  '--r: 4deg; --y: -6%; --d: 0.34s',
+  '--r: -3deg; --y: 8%; --d: 0.43s',
+  '--r: 6deg; --y: -2%; --d: 0.52s',
+];
+
 const rules = [
   {
     icon: 'chat',
@@ -142,11 +172,16 @@ const rules = [
   <main id="main" class="ai">
     <section class="ai-hero" id="top" aria-labelledby="ai-title">
       <div class="container">
-        <ul class="ai-crew" aria-label="쑥쑥이 팀" data-mascot-team>
-          {agents.map((agent) => (
-            <li data-agent={agent.id}>
+        <ul class="ai-crew" aria-label="쑥쑥이 팀" data-mascot-team data-mascot-pop>
+          {agents.map((agent, index) => (
+            <li data-agent={agent.id} style={`--i: ${index}`}>
+              <span class="ai-bubble" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
               <Mascot agent={agent.id} live />
-              <span>{agent.short}</span>
+              <span class="ai-crew-name">{agent.short}</span>
             </li>
           ))}
         </ul>
@@ -157,9 +192,9 @@ const rules = [
           시간은 돌봄에.
         </h1>
         <p class="ai-lead">
-          돌봄 일지부터 활동 계획, 보호자 안내, 회계 점검까지.
-          <br />
-          있었던 일만 들려주세요. 정리와 점검은 네 명의 쑥쑥이가 할게요.
+          <span>돌봄 일지부터 활동 계획, 보호자 안내, 회계 점검까지.</span>
+          <span>있었던 일만 들려주세요.</span>
+          <span>정리와 점검은 네 명의 쑥쑥이가 할게요.</span>
         </p>
         <div class="ai-actions">
           <a class="ai-btn ai-btn--primary" href={APP_URL}>
@@ -187,7 +222,7 @@ const rules = [
         <div
           class="ai-window"
           role="img"
-          aria-label="쑥쑥이 화면 예시. 돌봄 일지 에이전트에게 오늘 활동을 들려주자 활동기록지 초안을 만들고, 메모에 없던 지원사항을 빈칸으로 표시했다."
+          aria-label="쑥쑥이 화면 예시. 돌봄 일지 에이전트에게 오늘 활동을 들려주자 활동기록지 초안을 만들고, 메모에 없던 지원사항을 물었다. 어떻게 도왔는지 답하자 그 칸을 채웠다."
           data-reveal
         >
           <div class="ai-window-bar">
@@ -196,7 +231,7 @@ const rules = [
             <i></i>
             <span>ai.ssukssuk.org</span>
           </div>
-          <div class="ai-window-body">
+          <div class="ai-window-body" data-demo="how">
             <div class="ai-window-side">
               <p class="ai-side-brand">
                 <Mascot agent="log" />
@@ -205,75 +240,151 @@ const rules = [
               </p>
               <p class="ai-side-label">에이전트</p>
               <ul class="ai-side-team">
-                <li class="is-on" data-agent="log" data-mood="thinking">
+                <li class="is-current" data-agent="log">
                   <Mascot agent="log" live />
                   <b>돌봄 일지</b>
-                  <span>답하는 중</span>
+                  <span class="ai-roll">
+                    <span>대기 중</span>
+                    <span>답하는 중</span>
+                    <span class="is-on is-new">새 답변</span>
+                  </span>
                 </li>
                 <li data-agent="plan">
-                  <Mascot agent="plan" />
+                  <Mascot agent="plan" live />
                   <b>활동 계획</b>
                   <span class="is-new">새 답변</span>
                 </li>
                 <li data-agent="talk">
-                  <Mascot agent="talk" />
+                  <Mascot agent="talk" live />
                   <b>보호자 소통</b>
                   <span>대기 중</span>
                 </li>
                 <li data-agent="audit">
-                  <Mascot agent="audit" />
+                  <Mascot agent="audit" live />
                   <b>회계 감사</b>
                   <span>대기 중</span>
                 </li>
               </ul>
               <p class="ai-side-label">확인할 일</p>
-              <p class="ai-side-task">
-                <Mascot agent="plan" />
-                <span>
-                  <b>활동 계획 초안</b>2027년 1월 · 12회 · 24시간
-                </span>
-              </p>
-            </div>
-            <div class="ai-window-chat">
-              <p class="ai-pill">
-                <Mascot agent="log" />
-                돌봄 일지 에이전트
-              </p>
-              <p class="ai-me">
-                14시부터 16시까지 두 분과 화분 심기를 했어요. 한 분은 손힘이 약해 흙 담기를 도와드렸고, 다른 한 분은
-                이름표까지 직접 꽂으며 끝까지 집중하셨어요.
-              </p>
-              <div class="ai-doc">
-                <p class="ai-flag">
-                  <i></i>확인이 필요해요
-                </p>
-                <p class="ai-doc-title">
-                  활동기록지 초안<span>12/1 (화) · 그룹 2인</span>
-                </p>
-                <p class="ai-doc-block">
-                  <span>14:00~16:00</span>
-                  <b>원예활동: 화분 심기</b>
-                </p>
-                <p class="ai-doc-line">
-                  <span>한 분</span>
-                  <span>손힘이 약해 흙 담기를 어려워함. 흙 담기를 함께 도와 드림.</span>
-                </p>
-                <p class="ai-doc-line">
-                  <span>다른 한 분</span>
+              <ul class="ai-side-tasks">
+                <li class="ai-side-task">
+                  <Mascot agent="plan" />
                   <span>
-                    이름표까지 직접 꽂으며 끝까지 집중함. 지원 <mark class="ai-blank">메모가 필요해요</mark>
+                    <b>활동 계획 초안</b>2027년 1월 · 12회 · 24시간
                   </span>
-                </p>
-                <p class="ai-mock-foot">
-                  <span class="ai-fake">복사</span>
-                  <span class="ai-fake">담당자 확인</span>
-                </p>
+                </li>
+                <li class="ai-side-task" data-step="pop">
+                  <Mascot agent="log" />
+                  <span>
+                    <b>활동기록지 초안</b>12/1 (화) · 그룹 2인
+                  </span>
+                </li>
+              </ul>
+            </div>
+            <div class="ai-window-chat" data-agent="log">
+              <div class="ai-thread">
+                <div class="ai-thread-in">
+                  <p class="ai-pill">
+                    <Mascot agent="log" />
+                    돌봄 일지 에이전트
+                  </p>
+                  <p class="ai-me" data-step="land">
+                    14시부터 16시까지 두 분과 화분 심기를 했어요. 한 분은 손힘이 약해 흙 담기를 도와드렸고, 다른 한 분은
+                    이름표까지 직접 꽂으며 끝까지 집중하셨어요.
+                  </p>
+                  <div class="ai-turn">
+                    <p class="ai-think ai-roll">
+                      <span class="is-on">
+                        <i class="ai-dots">
+                          <i></i>
+                          <i></i>
+                          <i></i>
+                        </i>
+                        생각하는 중
+                      </span>
+                      <span>
+                        <i class="ai-spin"></i>메모 살펴보는 중
+                      </span>
+                      <span>
+                        <Fragment set:html={pen} />
+                        기록지 쓰는 중
+                      </span>
+                    </p>
+                    <p class="ai-reply" data-step="land">
+                      기록지 초안을 만들었어요.
+                    </p>
+                    <div class="ai-doc" data-step="pop">
+                      <p class="ai-flag" data-step="fade">
+                        <i></i>확인이 필요해요
+                      </p>
+                      <p class="ai-doc-title" data-step="row">
+                        활동기록지 초안<span>12/1 (화) · 그룹 2인</span>
+                      </p>
+                      <p class="ai-doc-block" data-step="row">
+                        <span>14:00~16:00</span>
+                        <b>원예활동: 화분 심기</b>
+                      </p>
+                      <p class="ai-doc-line" data-step="row">
+                        <span>한 분</span>
+                        <span>손힘이 약해 흙 담기를 어려워함. 흙 담기를 함께 도와 드림.</span>
+                      </p>
+                      <p class="ai-doc-line" data-step="row">
+                        <span>다른 한 분</span>
+                        <span>
+                          이름표까지 직접 꽂으며 끝까지 집중함. 지원{' '}
+                          <mark class="ai-blank" data-step="check">
+                            메모가 필요해요
+                          </mark>
+                        </span>
+                      </p>
+                      <p class="ai-mock-foot" data-step="fade">
+                        <span class="ai-fake">복사</span>
+                        <span class="ai-fake">담당자 확인</span>
+                      </p>
+                    </div>
+                    <p class="ai-reply" data-step="land">
+                      다른 한 분의 지원사항이 비어 있어요. 어떻게 도와드렸는지 알려 주시면 채울게요.
+                    </p>
+                  </div>
+                  <p class="ai-me" data-step="land">
+                    이름표 글씨를 같이 써 드렸어요.
+                  </p>
+                  <div class="ai-turn">
+                    <p class="ai-think ai-roll">
+                      <span class="is-on">
+                        <i class="ai-dots">
+                          <i></i>
+                          <i></i>
+                          <i></i>
+                        </i>
+                        생각하는 중
+                      </span>
+                    </p>
+                    <p class="ai-reply" data-step="land">
+                      지원사항을 채웠어요. 이제 담당자 확인만 남았어요.
+                    </p>
+                    <p class="ai-fixed" data-step="pop">
+                      <Icon name="check" />
+                      <span>
+                        <b>지원</b>이름표 글씨를 함께 써 드림.
+                      </span>
+                    </p>
+                  </div>
+                </div>
               </div>
-              <p class="ai-reply">
-                기록지 초안을 만들었어요. 다른 한 분의 지원사항이 비어 있어요. 어떻게 도와드렸는지 알려 주시면 채울게요.
-              </p>
               <p class="ai-composer">
-                돌봄 일지 에이전트에게 메시지…<span></span>
+                <span class="ai-composer-field">
+                  <span class="ai-composer-hint">돌봄 일지 에이전트에게 메시지…</span>
+                  <span class="ai-typed" data-type>
+                    {chars('이름표 글씨를 같이 써 드렸어요.').map((char) =>
+                      char === ' ' ? ' ' : <span class="ai-ch">{char}</span>,
+                    )}
+                    <i class="ai-caret"></i>
+                  </span>
+                </span>
+                <span class="ai-send">
+                  <Icon name="arrow" />
+                </span>
               </p>
             </div>
           </div>
@@ -297,23 +408,44 @@ const rules = [
                     class="ai-mock"
                     role="img"
                     aria-label="메모를 활동기록지 초안으로 정리하고, 메모에 없던 지원사항을 빈칸으로 표시한 화면"
+                    data-demo="log"
                   >
-                    <p class="ai-me">14시부터 16시까지 두 분과 화분 심기를 했어요.</p>
-                    <div class="ai-doc">
-                      <p class="ai-flag">
-                        <i />
-                        확인이 필요해요
+                    <p class="ai-me" data-step="land">
+                      14시부터 16시까지 두 분과 화분 심기를 했어요.
+                    </p>
+                    <div class="ai-turn">
+                      <p class="ai-think ai-roll">
+                        <span class="is-on">
+                          <i class="ai-dots">
+                            <i></i>
+                            <i></i>
+                            <i></i>
+                          </i>
+                          생각하는 중
+                        </span>
+                        <span>
+                          <Fragment set:html={pen} />
+                          기록지 쓰는 중
+                        </span>
                       </p>
-                      <p class="ai-doc-title">
-                        원예활동: 화분 심기<span>14:00~16:00</span>
-                      </p>
-                      <p class="ai-doc-line">
-                        <span>목표</span>흙을 만지며 식물을 돌보는 즐거움을 느낀다.
-                      </p>
-                      <p class="ai-doc-line">
-                        <span>지원</span>
-                        <mark class="ai-blank">메모가 필요해요</mark>
-                      </p>
+                      <div class="ai-doc" data-step="pop">
+                        <p class="ai-flag" data-step="fade">
+                          <i />
+                          확인이 필요해요
+                        </p>
+                        <p class="ai-doc-title" data-step="row">
+                          원예활동: 화분 심기<span>14:00~16:00</span>
+                        </p>
+                        <p class="ai-doc-line" data-step="row">
+                          <span>목표</span>흙을 만지며 식물을 돌보는 즐거움을 느낀다.
+                        </p>
+                        <p class="ai-doc-line" data-step="row">
+                          <span>지원</span>
+                          <mark class="ai-blank" data-step="check">
+                            메모가 필요해요
+                          </mark>
+                        </p>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -322,28 +454,38 @@ const rules = [
                     class="ai-mock"
                     role="img"
                     aria-label="월·수·금 15시부터 17시까지로 날짜별 시간표를 만들고, 신정인 1월 1일을 먼저 알려 주는 화면"
+                    data-demo="plan"
                   >
-                    <p class="ai-alert">
+                    <p class="ai-alert" data-step="pop">
                       <i />
                       1/1(금) 신정이에요. 쉬는 날이 아닌지 확인해 주세요
                     </p>
                     <ul class="ai-rows">
-                      <li>
+                      <li data-step="row">
                         <b>1/4 (월)</b>
                         <span>15:00~17:00</span>미술활동: 새해 소망 카드
                       </li>
-                      <li>
+                      <li data-step="row">
                         <b>1/6 (수)</b>
                         <span>15:00~17:00</span>신체활동: 풍선 배구
                       </li>
-                      <li>
+                      <li data-step="row">
                         <b>1/8 (금)</b>
                         <span>15:00~17:00</span>요리활동: 과일 꼬치
                       </li>
                     </ul>
-                    <p class="ai-mock-foot">
+                    <p class="ai-mock-foot" data-step="fade">
                       <span class="ai-fake ai-fake--dark">엑셀로 받기</span>
-                      <span>12회 · 총 24시간</span>
+                      <span>
+                        <span class="ai-num" data-count="12" style="--digits: 2">
+                          12
+                        </span>
+                        회 · 총{' '}
+                        <span class="ai-num" data-count="24" style="--digits: 2">
+                          24
+                        </span>
+                        시간
+                      </span>
                     </p>
                   </div>
                 )}
@@ -352,19 +494,44 @@ const rules = [
                     class="ai-mock"
                     role="img"
                     aria-label="보호자께 보낼 문자 초안. 메모에 없던 기관명과 출발 시간은 빈칸으로 남겨 두었다"
+                    data-demo="talk"
                   >
-                    <p class="ai-letter">
-                      안녕하세요, <mark class="ai-blank">[기관명]</mark>입니다.
+                    <p class="ai-letter" data-type>
+                      {chars('안녕하세요, ').map((char) => (char === ' ' ? ' ' : <span class="ai-ch">{char}</span>))}
+                      <mark class="ai-blank" data-step="check">
+                        [기관명]
+                      </mark>
+                      {chars('입니다.').map((char) => (char === ' ' ? ' ' : <span class="ai-ch">{char}</span>))}
                       <br />
-                      다음 주 수요일 나들이에는 편한 신발과 물병을 챙겨 주세요.
+                      {chars('다음 주 수요일 나들이에는 편한 신발과 물병을 챙겨 주세요.').map((char) =>
+                        char === ' ' ? ' ' : <span class="ai-ch">{char}</span>,
+                      )}
                       <br />
-                      출발은 <mark class="ai-blank">[출발 시간]</mark>입니다.
+                      {chars('출발은 ').map((char) => (char === ' ' ? ' ' : <span class="ai-ch">{char}</span>))}
+                      <mark class="ai-blank" data-step="check">
+                        [출발 시간]
+                      </mark>
+                      {chars('입니다.').map((char) => (char === ' ' ? ' ' : <span class="ai-ch">{char}</span>))}
+                      <i class="ai-caret" />
                     </p>
                     <p class="ai-mock-foot">
-                      <span class="ai-tag">111바이트 · 장문(LMS)</span>
                       <span class="ai-tag">
+                        <span>
+                          <span class="ai-num" data-count="111" style="--digits: 3">
+                            111
+                          </span>
+                          바이트 ·
+                        </span>
+                        <span class="ai-roll">
+                          <span>단문(SMS)</span>
+                          <span class="is-on">장문(LMS)</span>
+                        </span>
+                      </span>
+                      <span class="ai-tag" data-step="pop">
                         <i class="ai-dot ai-dot--warn" />
-                        빈칸 2개
+                        <span>
+                          빈칸 <span data-count="2">2</span>개
+                        </span>
                       </span>
                     </p>
                   </div>
@@ -374,34 +541,35 @@ const rules = [
                     class="ai-mock"
                     role="img"
                     aria-label="바우처 결제내역 점검 결과 예시. 위험 1, 확인 필요 1, 양호 9"
+                    data-demo="audit"
                   >
                     <p class="ai-pills">
-                      <span>
+                      <span data-step="pop">
                         <i class="ai-dot ai-dot--risk" />
-                        위험 1
+                        위험 <span data-count="1">1</span>
                       </span>
-                      <span>
+                      <span data-step="pop">
                         <i class="ai-dot ai-dot--warn" />
-                        확인 필요 1
+                        확인 필요 <span data-count="1">1</span>
                       </span>
-                      <span>
+                      <span data-step="pop">
                         <i class="ai-dot" />
-                        양호 9
+                        양호 <span data-count="9">9</span>
                       </span>
                     </p>
                     <ul class="ai-checks">
-                      <li>
-                        <i class="ai-dot ai-dot--risk" />
+                      <li data-step="row">
+                        <i class="ai-dot ai-dot--risk" data-step="check" />
                         <b>서비스 종료 전 결제(선결제)</b>
                         <span>1건</span>
                       </li>
-                      <li>
-                        <i class="ai-dot ai-dot--warn" />
+                      <li data-step="row">
+                        <i class="ai-dot ai-dot--warn" data-step="check" />
                         <b>운영시간(09~21시) 밖 단말기 기록</b>
                         <span>2건</span>
                       </li>
-                      <li>
-                        <i class="ai-dot" />
+                      <li data-step="row">
+                        <i class="ai-dot" data-step="check" />
                         <b>월 66시간 한도</b>
                         <span>초과 없음</span>
                       </li>
@@ -412,22 +580,37 @@ const rules = [
                   <div
                     class="ai-mock"
                     role="img"
-                    aria-label="회계 감사 에이전트가 다음 달 계획을 활동 계획 에이전트에게 맡기자고 제안하는 화면"
+                    aria-label="회계 감사 에이전트가 다음 달 계획을 활동 계획 에이전트에게 맡기자고 제안하고, 담당자가 맡기기를 누르는 화면"
+                    data-demo="handoff"
                   >
-                    <p class="ai-say" data-agent="audit">
-                      <Mascot agent="audit" />
+                    <p class="ai-say" data-agent="audit" data-step="land">
+                      <Mascot agent="audit" live />
                       <span>다음 달 계획은 활동 계획 에이전트가 날짜별 시간표로 만들어 드려요.</span>
                     </p>
-                    <div class="ai-handoff" data-agent="plan">
-                      <Mascot agent="plan" />
+                    <div class="ai-handoff" data-agent="plan" data-step="pop">
+                      <Mascot agent="plan" live />
                       <div>
                         <p class="ai-handoff-title">활동 계획 에이전트에게 맡길까요?</p>
-                        <p class="ai-mock-foot">
-                          <span class="ai-fake ai-fake--dark">맡기기</span>
-                          <span class="ai-fake">괜찮아요</span>
+                        <p class="ai-roll ai-handoff-next">
+                          <span class="ai-mock-foot is-on">
+                            <span class="ai-fake ai-fake--dark" data-press>
+                              맡기기
+                            </span>
+                            <span class="ai-fake">괜찮아요</span>
+                          </span>
+                          <span class="ai-handoff-done">
+                            <Icon name="check" />
+                            맡겼어요. 이어서 만들고 있어요
+                          </span>
                         </p>
                       </div>
                     </div>
+                    <span class="ai-cursor" aria-hidden="true">
+                      <span>
+                        <Fragment set:html={cursor} />
+                        <b>담당자</b>
+                      </span>
+                    </span>
                   </div>
                 )}
                 {index === 5 && (
@@ -435,28 +618,23 @@ const rules = [
                     class="ai-mock"
                     role="img"
                     aria-label="네 에이전트가 동시에 일하는 모습. 돌봄 일지는 답하는 중, 활동 계획은 생각하는 중, 보호자 소통은 새 답변, 회계 감사는 확인할 일 1"
+                    data-demo="status"
                   >
                     <ul class="ai-status">
-                      <li data-agent="log" data-mood="thinking">
-                        <Mascot agent="log" live />
-                        <b>돌봄 일지</b>
-                        <span class="ai-state">답하는 중</span>
-                      </li>
-                      <li data-agent="plan" data-mood="thinking">
-                        <Mascot agent="plan" live />
-                        <b>활동 계획</b>
-                        <span class="ai-state">생각하는 중</span>
-                      </li>
-                      <li data-agent="talk">
-                        <Mascot agent="talk" live />
-                        <b>보호자 소통</b>
-                        <span class="ai-state ai-state--new">새 답변</span>
-                      </li>
-                      <li data-agent="audit">
-                        <Mascot agent="audit" live />
-                        <b>회계 감사</b>
-                        <span class="ai-state">확인할 일 1</span>
-                      </li>
+                      {busy.map((row) => (
+                        <li
+                          data-agent={row.agent}
+                          data-mood={row.state === 1 || row.state === 2 ? 'thinking' : undefined}
+                        >
+                          <Mascot agent={row.agent} live />
+                          <b>{agentById[row.agent].short}</b>
+                          <span class="ai-state ai-roll">
+                            {states.map((state, i) => (
+                              <span class:list={[{ 'is-on': i === row.state, 'ai-state--new': i === 3 }]}>{state}</span>
+                            ))}
+                          </span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 )}
@@ -574,13 +752,6 @@ const rules = [
     <section class="ai-end" aria-labelledby="end-title">
       <div class="container">
         <div class="ai-end-card" data-reveal>
-          <ul class="ai-crew ai-crew--small" aria-hidden="true" data-mascot-team>
-            {agents.map((agent) => (
-              <li data-agent={agent.id}>
-                <Mascot agent={agent.id} live />
-              </li>
-            ))}
-          </ul>
           <h2 id="end-title">오늘 있었던 일, 쑥쑥이에게 들려주세요</h2>
           <a class="ai-btn ai-btn--primary" href={APP_URL}>
             쑥쑥이 써 보기
@@ -590,6 +761,13 @@ const rules = [
             <span>지금은 베타 서비스라 대화 기록이 남지 않아요.</span>
             <span>곧 정식 서비스로 찾아뵐게요.</span>
           </p>
+          <ul class="ai-parade" aria-hidden="true" data-mascot-peek>
+            {agents.map((agent, index) => (
+              <li data-agent={agent.id} style={parade[index]}>
+                <Mascot agent={agent.id} live />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

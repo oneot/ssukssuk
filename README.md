@@ -97,7 +97,7 @@ src/
   content/          floors·programs·support·gallery YAML
   data/             site.ts(연락처), content.ts(YAML 스키마), photos.ts(사진), grass.ts(잔디 장식), ai.ts(쑥쑥이 에이전트)
   styles/           tokens → base → components → sections → pages 순서의 @layer CSS
-  scripts/          header-scroll, mobile-menu, reveal, scrollspy, lightbox, ai-mascots (TypeScript)
+  scripts/          header-scroll, mobile-menu, reveal, scrollspy, lightbox, ai-mascots, ai-demos (TypeScript)
   assets/           photos/, images/, fonts/google/
 integrations/       pretendard-slices.mjs (빌드 후 Pretendard 자르기)
 public/             그대로 복사되는 공개 파일 (CNAME, robots.txt, favicon, OG 이미지, 로고)
@@ -127,3 +127,4 @@ tests/              Playwright (visual, behavior, a11y, aria)
 - 2026-10 전면 리디자인. SharePoint 갤러리 자동 동기화(GitHub Actions + Microsoft Graph)를 없애고, 사진을 저장소에 직접 넣는 방식으로 바꿨습니다.
 - 2026-10 Astro로 이전. 디자인은 그대로 두고 구조를 정리했습니다: 연락처·콘텐츠 데이터 분리(YAML), CSS `@layer`·토큰, TypeScript 모듈, 서체 직접 제공과 자르기, AVIF 사진, 시각 회귀·동작·접근성·Lighthouse 검사, GitHub Actions 배포.
 - 2026-12 쑥쑥이(돌봄 서비스 에이전트) 소개 페이지 `/ai/`를 더했습니다. 버튼은 https://ai.ssukssuk.org 로 이어지고, 팀 소개 카드는 그 에이전트와 예시 문장을 채운 채로 엽니다(`?agent=`·`?q=`). 캐릭터는 앱과 같은 그림이며, 움직임 줄이기 설정에서는 멈춰 있습니다.
+- 2026-12 `/ai/` 첫 화면을 화면 가운데에 맞추고 움직임을 더했습니다. 캐릭터는 저마다 표정(동그란 눈·옆눈·놀란 눈·웃는 눈·윙크)과 동작(움츠리기·부풀기·갸웃·흔들기·점프·고개 끄덕이기·가장자리 뒤로 숨기)을 번갈아 하고(`src/scripts/ai-mascots.ts`), 화면 예시는 보이는 동안 짧은 장면처럼 재생됩니다(`src/scripts/ai-demos.ts`). 움직임 줄이기 설정이나 JavaScript 없이는 완성된 화면 그대로 보입니다.
