@@ -275,6 +275,40 @@ test.describe('lightbox improvements', () => {
   });
 });
 
+// The 쑥쑥이 page (/ai/) is new, so it is checked on the new build only.
+test.describe('쑥쑥이 page', () => {
+  test.use({ baseURL: SITES.target });
+
+  test('each team card opens the app with its agent and example typed in', async ({ page }) => {
+    await page.goto('/ai/');
+    const cards = page.locator('.ai-mate');
+    await expect(cards).toHaveCount(4);
+    for (const card of await cards.all()) {
+      const name = await card.locator('h3').innerText();
+      const link = card.getByRole('link');
+      await expect(link).toHaveAccessibleName(`${name} 이 예시로 시작하기`);
+      const url = new URL((await link.getAttribute('href'))!);
+      expect(url.origin).toBe('https://ai.ssukssuk.org');
+      expect(url.searchParams.get('agent')).toBe(await card.getAttribute('data-agent'));
+      expect(url.searchParams.get('q')).toBeTruthy();
+    }
+  });
+
+  test('the mascots move only when motion is welcome', async ({ page }) => {
+    const tile = page.locator('.ai-crew .a-tile').first();
+    const frames = () => page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 300)));
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/ai/');
+    await frames();
+    expect(await tile.getAttribute('transform')).toBeNull();
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+    await expect(tile).toHaveAttribute('transform', /translate/);
+  });
+});
+
 // Fonts are served by the site itself. The full Pretendard file is only the
 // fallback for characters outside the trimmed slices, so it should never load.
 test.describe('self-hosted fonts', () => {
@@ -293,6 +327,8 @@ test.describe('self-hosted fonts', () => {
     await page.keyboard.press('Escape');
     await openLightbox(page, 0);
     for (let i = 1; i < 6; i++) await page.keyboard.press('ArrowRight');
+    await settle();
+    await page.goto('/ai/');
     await settle();
     await page.goto('/this-page-does-not-exist');
     await expect(page.locator('h1')).toBeVisible();

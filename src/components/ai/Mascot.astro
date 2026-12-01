@@ -1,0 +1,15 @@
+---
+import type { AgentId } from '../../data/ai';
+import { mascotSvg } from './mascot';
+
+interface Props {
+  agent: AgentId;
+  class?: string;
+  /** Blinks, looks around and hops (src/scripts/ai-mascots.ts). Small faces in the screen examples stay still. */
+  live?: boolean;
+}
+
+const { agent, class: className, live = false } = Astro.props;
+---
+
+<span class:list={['mascot', className]} data-mascot={live ? agent : undefined} set:html={mascotSvg(agent)} />

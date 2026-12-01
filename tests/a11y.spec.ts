@@ -34,6 +34,9 @@ const STATES: State[] = [
     },
   },
   { name: '404', path: '/404.html', viewport: { width: 390, height: 844 } },
+  // The 쑥쑥이 page (/ai/). Before it existed, the baseline answers this path with the 404 page.
+  { name: 'ai, desktop', path: '/ai/', viewport: { width: 1440, height: 900 } },
+  { name: 'ai, mobile', path: '/ai/', viewport: { width: 390, height: 844 } },
 ];
 
 test.use({ reducedMotion: 'reduce' });
