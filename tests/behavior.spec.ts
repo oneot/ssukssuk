@@ -307,6 +307,38 @@ test.describe('쑥쑥이 page', () => {
     await page.reload();
     await expect(tile).toHaveAttribute('transform', /translate/);
   });
+
+  test('the hero fills the first screen, its content in the middle', async ({ page }) => {
+    // A phone with the browser bars shown, and a laptop
+    for (const viewport of [
+      { width: 390, height: 664 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/ai/');
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const { content, header } = await page.evaluate(() => ({
+        content: document.querySelector('.ai-hero .container')!.getBoundingClientRect().toJSON(),
+        header: document.querySelector('.ai-header')!.getBoundingClientRect().bottom,
+      }));
+      expect(Math.abs((content.top + content.bottom) / 2 - (header + viewport.height) / 2)).toBeLessThan(2);
+    }
+  });
+
+  test('the screen examples play once in view, and show finished without motion', async ({ page }) => {
+    const draft = page.locator('[data-demo="log"] .ai-doc');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/ai/');
+    await expect(draft).toHaveCSS('opacity', '1');
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+    await expect(draft).toHaveCSS('opacity', '0');
+    await draft.scrollIntoViewIfNeeded();
+    await expect(draft).toHaveClass(/is-on/, { timeout: 8000 });
+    await expect(draft).toHaveCSS('opacity', '1');
+  });
 });
 
 // Fonts are served by the site itself. The full Pretendard file is only the
