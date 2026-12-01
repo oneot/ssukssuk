@@ -49,6 +49,22 @@
   --white-rgb: 255, 255, 255;
   --charcoal: #222;
 
+  /* 쑥쑥이 돌봄 서비스 에이전트 (/ai/): one colour per agent, as in the app, and its status colours */
+  --agent-log: #43b884;
+  --agent-log-rgb: 67, 184, 132;
+  --agent-plan: #3f7ff2;
+  --agent-plan-rgb: 63, 127, 242;
+  --agent-talk: #e9578e;
+  --agent-talk-rgb: 233, 87, 142;
+  --agent-audit: #ee9b1e;
+  --agent-audit-rgb: 238, 155, 30;
+  --status-risk: #d3826f;
+  --status-warn: #ddaa5c;
+  --status-warn-rgb: 221, 170, 92;
+  --status-ok: #86b98a;
+  --blank: #fff1d6;
+  --blank-ink: #8a5a10;
+
   /* Channel-only colours for shadows, hairlines and soft light */
   --shade-rgb: 31, 59, 38;
   --moss-rgb: 47, 86, 50;

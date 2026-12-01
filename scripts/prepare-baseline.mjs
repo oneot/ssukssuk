@@ -35,7 +35,16 @@ const legacy = !pkg?.scripts?.build;
 if (legacy) {
   renameSync(src, join(OUT, 'site'));
 } else {
-  execSync('npm ci --no-audit --no-fund', { cwd: src, stdio: 'inherit' });
+  try {
+    execSync('npm ci --no-audit --no-fund', { cwd: src, stdio: 'inherit' });
+  } catch {
+    // An older lockfile stops installing when a dependency asks for a dist-tag that
+    // has moved since (Lighthouse's trace engine wants legacy-javascript@latest).
+    // This copy is only built to compare against, and versions are pinned, so let
+    // npm re-resolve just what no longer matches.
+    console.warn('npm ci failed for the baseline; retrying with npm install');
+    execSync('npm install --no-audit --no-fund', { cwd: src, stdio: 'inherit' });
+  }
   execSync('npm run build', { cwd: src, stdio: 'inherit' });
   renameSync(join(src, 'dist'), join(OUT, 'site'));
   rmSync(src, { recursive: true, force: true });

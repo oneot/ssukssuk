@@ -4,17 +4,18 @@
 
 ## 무엇을 어디서 고치나요
 
-| 바꾸려는 것                                          | 파일                                                                   |
-| ---------------------------------------------------- | ---------------------------------------------------------------------- |
-| 전화번호, 주소, 네이버 지도 링크, 인스타그램 계정    | `src/data/site.ts` (한 곳만 바꾸면 사이트 전체에 반영됩니다)           |
-| 센터 소개: 층별 공간 3곳의 이름·설명·꼬리표          | `src/content/floors.yaml`                                              |
-| 프로그램: 치료 카드와 활동(사진) 카드                | `src/content/programs.yaml`                                            |
-| 이용 안내: 이용할 수 있는 지원 제도 목록             | `src/content/support.yaml`                                             |
-| 쑥쑥의 순간들(갤러리)                                | `src/content/gallery.yaml` (아래 **갤러리 6칸 규칙**을 꼭 읽어 주세요) |
-| 사진 파일                                            | `src/assets/photos/`                                                   |
-| 그 밖의 문구(첫 화면, 이용 절차, 오시는 길, 푸터 등) | `src/components/sections/`, `src/components/layout/`의 `.astro` 파일   |
-| 길을 잘못 들었을 때 보이는 페이지(404)               | `src/pages/404.astro`                                                  |
-| 색·서체·간격                                         | `src/styles/tokens.css` (디자인 작업이므로 개발자와 상의해 주세요)     |
+| 바꾸려는 것                                           | 파일                                                                   |
+| ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| 전화번호, 주소, 네이버 지도 링크, 인스타그램 계정     | `src/data/site.ts` (한 곳만 바꾸면 사이트 전체에 반영됩니다)           |
+| 센터 소개: 층별 공간 3곳의 이름·설명·꼬리표           | `src/content/floors.yaml`                                              |
+| 프로그램: 치료 카드와 활동(사진) 카드                 | `src/content/programs.yaml`                                            |
+| 이용 안내: 이용할 수 있는 지원 제도 목록              | `src/content/support.yaml`                                             |
+| 쑥쑥의 순간들(갤러리)                                 | `src/content/gallery.yaml` (아래 **갤러리 6칸 규칙**을 꼭 읽어 주세요) |
+| 사진 파일                                             | `src/assets/photos/`                                                   |
+| 그 밖의 문구(첫 화면, 이용 절차, 오시는 길, 푸터 등)  | `src/components/sections/`, `src/components/layout/`의 `.astro` 파일   |
+| 길을 잘못 들었을 때 보이는 페이지(404)                | `src/pages/404.astro`                                                  |
+| 쑥쑥이 소개 페이지(/ai): 에이전트 이름·소개·예시 문장 | `src/data/ai.ts` (그 밖의 문구는 `src/pages/ai/index.astro`)           |
+| 색·서체·간격                                          | `src/styles/tokens.css` (디자인 작업이므로 개발자와 상의해 주세요)     |
 
 YAML 파일 맨 위에는 항목마다 무엇을 쓰는지 설명이 있습니다. 항목 이름(`photo:`, `alt:` 같은 것)과 들여쓰기는 그대로 두고 글자만 바꿔 주세요. 빠진 항목, 오타 난 항목 이름, 없는 사진·아이콘 이름이 있으면 사이트를 만들 때 어느 파일의 어느 항목이 잘못됐는지(형식이 깨졌다면 몇 번째 줄인지) 알려 주며 멈춥니다. 잘못된 내용은 배포되지 않습니다.
 
@@ -90,13 +91,13 @@ Dependabot이 매달 의존성(빌드 도구·GitHub Actions) 업데이트 pull 
 
 ```
 src/
-  pages/            index.astro, 404.astro, sitemap.xml.ts
+  pages/            index.astro, 404.astro, ai/index.astro(쑥쑥이 소개), sitemap.xml.ts
   layouts/          BaseLayout.astro (head, 서체, 아이콘 스프라이트)
-  components/       layout/(헤더·푸터·모바일 버튼), sections/(각 구역), ui/(아이콘·잔디·정부 상징)
+  components/       layout/(헤더·푸터·모바일 버튼), sections/(각 구역), ui/(아이콘·잔디·정부 상징), ai/(쑥쑥이 캐릭터)
   content/          floors·programs·support·gallery YAML
-  data/             site.ts(연락처), content.ts(YAML 스키마), photos.ts(사진), grass.ts(잔디 장식)
+  data/             site.ts(연락처), content.ts(YAML 스키마), photos.ts(사진), grass.ts(잔디 장식), ai.ts(쑥쑥이 에이전트)
   styles/           tokens → base → components → sections → pages 순서의 @layer CSS
-  scripts/          header-scroll, mobile-menu, reveal, scrollspy, lightbox (TypeScript)
+  scripts/          header-scroll, mobile-menu, reveal, scrollspy, lightbox, ai-mascots (TypeScript)
   assets/           photos/, images/, fonts/google/
 integrations/       pretendard-slices.mjs (빌드 후 Pretendard 자르기)
 public/             그대로 복사되는 공개 파일 (CNAME, robots.txt, favicon, OG 이미지, 로고)
@@ -125,3 +126,4 @@ tests/              Playwright (visual, behavior, a11y, aria)
 
 - 2026-10 전면 리디자인. SharePoint 갤러리 자동 동기화(GitHub Actions + Microsoft Graph)를 없애고, 사진을 저장소에 직접 넣는 방식으로 바꿨습니다.
 - 2026-10 Astro로 이전. 디자인은 그대로 두고 구조를 정리했습니다: 연락처·콘텐츠 데이터 분리(YAML), CSS `@layer`·토큰, TypeScript 모듈, 서체 직접 제공과 자르기, AVIF 사진, 시각 회귀·동작·접근성·Lighthouse 검사, GitHub Actions 배포.
+- 2026-12 쑥쑥이(돌봄 서비스 에이전트) 소개 페이지 `/ai/`를 더했습니다. 버튼은 https://ai.ssukssuk.org 로 이어지고, 팀 소개 카드는 그 에이전트와 예시 문장을 채운 채로 엽니다(`?agent=`·`?q=`). 캐릭터는 앱과 같은 그림이며, 움직임 줄이기 설정에서는 멈춰 있습니다.
